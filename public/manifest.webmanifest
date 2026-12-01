@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Takt — 4-Month Study Timetable",
+  "short_name": "Takt",
+  "description": "A structured 4-month daily timetable and study tracker for German mastery, sport, finance, and focus with start and finish task alarms.",
+  "theme_color": "#0B6EFD",
+  "background_color": "#F0F5FD",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

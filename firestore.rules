@@ -1,0 +1,257 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny everything not explicitly authorized
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL PRIMITIVES
+    // =========================================================================
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string
+        && d.size() == 10
+        && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeStr(t) {
+      return t is string
+        && t.size() == 5
+        && t.matches('^\\d{2}:\\d{2}$');
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS
+    // =========================================================================
+
+    function isValidPlanSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'planTitle', 'planSubtitle', 'startDate', 'endDate',
+          'wakePreset', 'categoryNames', 'blocks', 'customCommuteIdeas',
+          'alarms', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'planTitle', 'planSubtitle', 'startDate', 'endDate',
+          'wakePreset', 'categoryNames', 'blocks', 'customCommuteIdeas',
+          'alarms', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.planTitle is string
+        && data.planTitle.size() >= 1
+        && data.planTitle.size() <= 100
+        && data.planSubtitle is string
+        && data.planSubtitle.size() <= 160
+        && isValidDateStr(data.startDate)
+        && isValidDateStr(data.endDate)
+        && data.wakePreset is string
+        && data.wakePreset in ['07:00', '07:30']
+        && data.categoryNames is map
+        && data.categoryNames.size() <= 10
+        && data.blocks is list
+        && data.blocks.size() <= 30
+        && (data.blocks.size() == 0 || data.blocks[0] is map)
+        && data.customCommuteIdeas is list
+        && data.customCommuteIdeas.size() <= 30
+        && (data.customCommuteIdeas.size() == 0 || data.customCommuteIdeas[0] is map)
+        && data.alarms is map
+        && data.alarms.size() <= 15
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDayProgress(data, userId, dateId) {
+      return data.keys().hasAll([
+          'ownerId', 'dateStr', 'completedIds', 'completedCount', 'totalCount',
+          'loggedMinutes', 'commuteIdeaId', 'dayReflection', 'blockNotes',
+          'dayOverrides', 'dayExtraBlocks', 'dayHiddenBlockIds',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'dateStr', 'completedIds', 'completedCount', 'totalCount',
+          'loggedMinutes', 'commuteIdeaId', 'dayReflection', 'blockNotes',
+          'dayOverrides', 'dayExtraBlocks', 'dayHiddenBlockIds',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isValidDateStr(data.dateStr)
+        && data.dateStr == dateId
+        && data.completedIds is list
+        && data.completedIds.size() <= 40
+        && (data.completedIds.size() == 0 || data.completedIds[0] is string)
+        && data.completedCount is number
+        && data.completedCount >= 0
+        && data.completedCount <= 40
+        && data.totalCount is number
+        && data.totalCount >= 0
+        && data.totalCount <= 40
+        && data.loggedMinutes is number
+        && data.loggedMinutes >= 0
+        && data.loggedMinutes <= 1440
+        && data.commuteIdeaId is string
+        && data.commuteIdeaId.size() <= 64
+        && data.dayReflection is string
+        && data.dayReflection.size() <= 1000
+        && data.blockNotes is map
+        && data.blockNotes.size() <= 40
+        && data.dayOverrides is map
+        && data.dayOverrides.size() <= 40
+        && data.dayExtraBlocks is list
+        && data.dayExtraBlocks.size() <= 15
+        && (data.dayExtraBlocks.size() == 0 || data.dayExtraBlocks[0] is map)
+        && data.dayHiddenBlockIds is list
+        && data.dayHiddenBlockIds.size() <= 30
+        && (data.dayHiddenBlockIds.size() == 0 || data.dayHiddenBlockIds[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHistoryEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'dateStr', 'blockId', 'blockTitle', 'category',
+          'startTime', 'endTime', 'durationMins', 'note', 'completedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'dateStr', 'blockId', 'blockTitle', 'category',
+          'startTime', 'endTime', 'durationMins', 'note', 'completedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isValidDateStr(data.dateStr)
+        && isValidId(data.blockId)
+        && data.blockId.size() <= 64
+        && data.blockTitle is string
+        && data.blockTitle.size() >= 1
+        && data.blockTitle.size() <= 120
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 32
+        && isValidTimeStr(data.startTime)
+        && isValidTimeStr(data.endTime)
+        && data.durationMins is number
+        && data.durationMins >= 1
+        && data.durationMins <= 720
+        && data.note is string
+        && data.note.size() <= 1000
+        && data.completedAt is timestamp;
+    }
+
+    // =========================================================================
+    // USER-SCOPED COLLECTIONS
+    // =========================================================================
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId) && settingId == 'plan';
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && settingId == 'plan'
+        && isValidPlanSettings(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && settingId == 'plan'
+        && isValidPlanSettings(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'planTitle', 'planSubtitle', 'startDate', 'endDate',
+          'wakePreset', 'categoryNames', 'blocks', 'customCommuteIdeas',
+          'alarms', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId) && settingId == 'plan';
+    }
+
+    match /users/{userId}/days/{dateId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidDateStr(dateId);
+      allow list: if isVerifiedOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidDateStr(dateId)
+        && isValidDayProgress(incoming(), userId, dateId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidDateStr(dateId)
+        && isValidDayProgress(incoming(), userId, dateId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().dateStr == existing().dateStr
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'completedIds', 'completedCount', 'totalCount', 'loggedMinutes',
+          'commuteIdeaId', 'dayReflection', 'blockNotes', 'dayOverrides',
+          'dayExtraBlocks', 'dayHiddenBlockIds', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidDateStr(dateId);
+    }
+
+    match /users/{userId}/history/{logId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(logId);
+      allow list: if isVerifiedOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(logId)
+        && isValidHistoryEntry(incoming(), userId)
+        && incoming().completedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(logId)
+        && isValidHistoryEntry(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().dateStr == existing().dateStr
+        && incoming().blockId == existing().blockId
+        && incoming().completedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'blockTitle', 'category', 'startTime', 'endTime',
+          'durationMins', 'note', 'completedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(logId);
+    }
+  }
+}

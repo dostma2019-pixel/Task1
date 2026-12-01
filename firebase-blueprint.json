@@ -1,0 +1,269 @@
+{
+  "entities": {
+    "PlanSettings": {
+      "title": "PlanSettings",
+      "description": "User's master 4-month timetable definition, custom names, blocks, commute library, and alarm preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the plan owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planTitle": {
+          "type": "string",
+          "description": "Custom display title of the 4-month timetable.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "planSubtitle": {
+          "type": "string",
+          "description": "Custom goal or subtitle for the timetable.",
+          "maxLength": 160
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the timetable in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date of the timetable in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "wakePreset": {
+          "type": "string",
+          "description": "Default morning wake-up preset.",
+          "enum": ["07:00", "07:30"]
+        },
+        "categoryNames": {
+          "type": "object",
+          "description": "Custom display labels for each timetable category."
+        },
+        "blocks": {
+          "type": "array",
+          "description": "Ordered master daily timetable blocks (max 30)."
+        },
+        "customCommuteIdeas": {
+          "type": "array",
+          "description": "User-added commute immersion suggestions (max 30)."
+        },
+        "alarms": {
+          "type": "object",
+          "description": "Start/finish alarm settings, sound profile, and per-block mute map."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when plan was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when plan was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "planTitle",
+        "planSubtitle",
+        "startDate",
+        "endDate",
+        "wakePreset",
+        "categoryNames",
+        "blocks",
+        "customCommuteIdeas",
+        "alarms",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DayProgress": {
+      "title": "DayProgress",
+      "description": "Daily completion record, single-day schedule overrides, reflection, and study notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateStr": {
+          "type": "string",
+          "description": "Date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "completedIds": {
+          "type": "array",
+          "description": "Completed block IDs for this date (max 40)."
+        },
+        "completedCount": {
+          "type": "number",
+          "description": "Number of completed blocks."
+        },
+        "totalCount": {
+          "type": "number",
+          "description": "Total active blocks on this date."
+        },
+        "loggedMinutes": {
+          "type": "number",
+          "description": "Total completed minutes logged on this date."
+        },
+        "commuteIdeaId": {
+          "type": "string",
+          "description": "Selected commute suggestion ID.",
+          "maxLength": 64
+        },
+        "dayReflection": {
+          "type": "string",
+          "description": "End-of-day personal reflection note.",
+          "maxLength": 1000
+        },
+        "blockNotes": {
+          "type": "object",
+          "description": "Map of blockId to daily study note."
+        },
+        "dayOverrides": {
+          "type": "object",
+          "description": "Single-day block time/title/description overrides."
+        },
+        "dayExtraBlocks": {
+          "type": "array",
+          "description": "One-off blocks added to this single date (max 15)."
+        },
+        "dayHiddenBlockIds": {
+          "type": "array",
+          "description": "Master block IDs hidden on this single date (max 30)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first save."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateStr",
+        "completedIds",
+        "completedCount",
+        "totalCount",
+        "loggedMinutes",
+        "commuteIdeaId",
+        "dayReflection",
+        "blockNotes",
+        "dayOverrides",
+        "dayExtraBlocks",
+        "dayHiddenBlockIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HistoryEntry": {
+      "title": "HistoryEntry",
+      "description": "Permanent archive record of a completed timetable task or study session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateStr": {
+          "type": "string",
+          "description": "Date of completion in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "blockId": {
+          "type": "string",
+          "description": "Identifier of the completed block.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "blockTitle": {
+          "type": "string",
+          "description": "Snapshot of the task title at completion time.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Category key of the task.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Start time in HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "endTime": {
+          "type": "string",
+          "description": "End time in HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "durationMins": {
+          "type": "number",
+          "description": "Duration of the completed block in minutes."
+        },
+        "note": {
+          "type": "string",
+          "description": "Study note recorded for this completed task.",
+          "maxLength": 1000
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when task was logged as done."
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateStr",
+        "blockId",
+        "blockTitle",
+        "category",
+        "startTime",
+        "endTime",
+        "durationMins",
+        "note",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlanSettings" },
+      "description": "Per-user master timetable configuration, custom names, blocks, and alarm settings."
+    },
+    "/users/{userId}/days/{dateId}": {
+      "schema": { "$ref": "#/entities/DayProgress" },
+      "description": "Per-user daily completion state, single-day overrides, reflections, and block notes."
+    },
+    "/users/{userId}/history/{logId}": {
+      "schema": { "$ref": "#/entities/HistoryEntry" },
+      "description": "Per-user permanent log of completed past tasks and study notes."
+    }
+  }
+}

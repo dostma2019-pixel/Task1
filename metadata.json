@@ -1,0 +1,6 @@
+{
+  "name": "Takt — 4-Month Study Timetable",
+  "description": "A structured 4-month daily timetable and study tracker for German mastery, sport, finance, and focus with start and finish task alarms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

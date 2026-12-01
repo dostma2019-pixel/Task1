@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>122-Day Focus — 4-Month Timetable & Study Tracker</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            'glass': '0 8px 32px rgba(15, 23, 42, 0.08)',
+            'glass-dark': '0 8px 32px rgba(0, 0, 0, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Initialize theme before paint to prevent flash -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('timetable_theme_v1');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300 transition-colors duration-200 min-h-screen">
+
+  <!-- Main App Shell -->
+  <div class="flex min-h-screen w-full overflow-x-hidden">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 border-r border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl z-30">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-6 h-16 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white leading-tight">122-Day Focus</h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Nov 30, 2026 – Mar 31, 2027</p>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="flex-1 px-4 py-5 space-y-1.5">
+        <button data-nav="daily" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>Daily Timetable</span>
+        </button>
+
+        <button data-nav="calendar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm0 4h16M9 2v4m6-4v4" />
+          </svg>
+          <span>4-Month Calendar</span>
+        </button>
+
+        <button data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Analytics & Stats</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Mini 4-Month Progress Card -->
+      <div class="p-4 m-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+        <div class="flex items-center justify-between text-xs font-semibold mb-2">
+          <span class="text-slate-600 dark:text-slate-300">4-Month Journey</span>
+          <span id="sidebar-day-label" class="text-indigo-600 dark:text-indigo-400">Day 1 / 122</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-3">
+          <div id="sidebar-journey-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500" style="width: 1%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/50">
+            <div id="sidebar-streak" class="text-base font-bold text-amber-600 dark:text-amber-400">0</div>
+            <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Day Streak</div>
+          </div>
+          <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/50">
+            <div id="sidebar-hours" class="text-base font-bold text-emerald-600 dark:text-emerald-400">0h</div>
+            <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Logged</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Legend -->
+      <div class="px-6 pb-5 pt-1">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5">Categories</p>
+        <div class="grid grid-cols-2 gap-y-1.5 gap-x-2 text-xs text-slate-600 dark:text-slate-400">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>German</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Sport</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Commute</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>Course</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>Finance</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Leisure</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Content Area -->
+    <div class="flex-1 flex flex-col lg:pl-72 min-w-0">
+
+      <!-- Sticky Glass Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <!-- Mobile Brand -->
+        <div class="flex items-center gap-2.5 lg:hidden">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-sm font-bold tracking-tight block leading-none">122-Day Focus</span>
+            <span id="mobile-header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Daily Timetable</span>
+          </div>
+        </div>
+
+        <!-- Desktop View Title -->
+        <div class="hidden lg:flex items-center gap-3">
+          <h2 id="desktop-view-title" class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Daily Timetable</h2>
+          <span id="live-clock-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="live-clock-text">--:--</span>
+          </span>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Jump to Today / Day 1 Button -->
+          <button id="btn-jump-today" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25 border border-indigo-200/60 dark:border-indigo-500/30 transition-colors">
+            Today
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="btn-theme-toggle" aria-label="Toggle Light/Dark Mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 transition-colors">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace Container -->
+      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-36 lg:pb-28">
+
+        <!-- ==================== VIEW 1: DAILY TIMETABLE ==================== -->
+        <section id="view-daily" class="space-y-6">
+
+          <!-- Date Switcher & Daily Progress Hero Card -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm">
+            <!-- Top Row: Date Navigation -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800/80">
+              <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-prev-day" aria-label="Previous Day" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 id="daily-date-heading" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                      Monday, Nov 30, 2026
+                    </h3>
+                    <span id="daily-day-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                      Day 1 of 122
+                    </span>
+                    <span id="daily-today-pill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                      TODAY
+                    </span>
+                  </div>
+                  <p id="daily-date-subtext" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    07:00 – 23:00 • 16 structured blocks • 16.0 hours scheduled
+                  </p>
+                </div>
+
+                <button id="btn-next-day" aria-label="Next Day" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ml-auto sm:ml-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Quick Day Actions -->
+              <div class="flex items-center gap-2 self-end sm:self-auto">
+                <button id="btn-check-all-day" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-500/30 transition-colors">
+                  Complete All
+                </button>
+                <button id="btn-clear-day" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors">
+                  Reset Day
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Daily Progress Metrics -->
+            <div class="pt-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-8 space-y-2">
+                <div class="flex items-center justify-between text-xs font-semibold">
+                  <span class="text-slate-600 dark:text-slate-300">Daily Completion</span>
+                  <span id="daily-progress-pct" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">0%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden p-0.5">
+                  <div id="daily-progress-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-4 grid grid-cols-2 gap-2.5">
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50 px-3 py-2.5 text-center">
+                  <div id="daily-blocks-stat" class="text-sm font-extrabold text-slate-900 dark:text-white">0 / 16</div>
+                  <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Blocks Done</div>
+                </div>
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50 px-3 py-2.5 text-center">
+                  <div id="daily-hours-stat" class="text-sm font-extrabold text-slate-900 dark:text-white">0.0h</div>
+                  <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">of 16.0h</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Daily Schedule Timeline List -->
+          <div id="schedule-list" class="space-y-3">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: 4-MONTH CALENDAR ==================== -->
+        <section id="view-calendar" class="hidden space-y-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">4-Month Master Calendar</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                Click any day between Nov 30, 2026 and Mar 31, 2027 to open and track its timetable.
+              </p>
+            </div>
+            <!-- Completion Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600"></span>
+                0%
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-md bg-amber-100 dark:bg-amber-500/25 border border-amber-400"></span>
+                In Progress
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-md bg-emerald-500 border border-emerald-600"></span>
+                100% Done
+              </span>
+            </div>
+          </div>
+
+          <!-- 4-Month Grid -->
+          <div id="calendar-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ANALYTICS & STATS ==================== -->
+        <section id="view-analytics" class="hidden space-y-6">
+          <!-- Top KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Current Streak</span>
+                <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" /></svg>
+                </span>
+              </div>
+              <div id="stat-streak" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0 days</div>
+              <div id="stat-perfect-days" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 perfect days (100%)</div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Blocks Completed</span>
+                <span class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                </span>
+              </div>
+              <div id="stat-total-blocks" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">of 1,952 total blocks</div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Hours Logged</span>
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </span>
+              </div>
+              <div id="stat-total-hours" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0.0h</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">across all categories</div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">4-Month Journey</span>
+                <span class="w-8 h-8 rounded-xl bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                </span>
+              </div>
+              <div id="stat-journey-day" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Day 1</div>
+              <div id="stat-journey-pct" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">of 122 days (0.8%)</div>
+            </div>
+          </div>
+
+          <!-- Overall 4-Month Progress Bar -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Overall 4-Month Completion Rate</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Percentage of all 1,952 scheduled blocks completed (Nov 30, 2026 – Mar 31, 2027)</p>
+              </div>
+              <span id="stat-overall-pct" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">0.0%</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden p-0.5 mt-3">
+              <div id="stat-overall-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Category Hours Breakdown & Monthly Summary -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Category Breakdown -->
+            <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Hours by Category</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Completed hours vs. total 4-month scheduled target</p>
+              <div id="analytics-categories" class="space-y-4">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Monthly Progress Summary + Backup -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Monthly Breakdown</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Completion rate per month</p>
+                <div id="analytics-months" class="space-y-3.5">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+
+              <!-- Data Backup Card -->
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Data & Backup</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">All progress and notes are saved locally in your browser.</p>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btn-export-data" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                    Export JSON
+                  </button>
+                  <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer">
+                    Import JSON
+                    <input id="input-import-data" type="file" accept=".json" class="hidden" />
+                  </label>
+                  <button id="btn-reset-all" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-400 transition-colors ml-auto">
+                    Reset All
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 px-3 py-2 flex items-center justify-around">
+    <button data-nav="daily" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[11px] font-semibold transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+      <span>Daily</span>
+    </button>
+    <button data-nav="calendar" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[11px] font-semibold transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm0 4h16M9 2v4m6-4v4" />
+      </svg>
+      <span>Calendar</span>
+    </button>
+    <button data-nav="analytics" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[11px] font-semibold transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+      <span>Analytics</span>
+    </button>
+  </nav>
+
+  <!-- ==================== FLOATING SESSION TIMER BAR ==================== -->
+  <div id="floating-timer" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 lg:left-[calc(50%+9rem)] z-40 w-[calc(100%-1.5rem)] max-w-xl rounded-2xl bg-slate-900/95 dark:bg-slate-800/95 text-white backdrop-blur-xl border border-slate-700/80 shadow-2xl overflow-hidden transition-all">
+    <!-- Timer Top Progress Line -->
+    <div class="w-full h-1 bg-slate-700/80">
+      <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-indigo-400 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+    </div>
+    <div class="px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Info -->
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="timer-cat-dot" class="w-3 h-3 rounded-full bg-indigo-400 shrink-0 animate-pulse"></span>
+        <div class="min-w-0">
+          <div id="timer-block-title" class="text-xs sm:text-sm font-bold truncate">German Vocabulary</div>
+          <div id="timer-block-sub" class="text-[11px] text-slate-400 truncate">Session Focus Timer</div>
+        </div>
+      </div>
+
+      <!-- Countdown & Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="timer-display" class="font-mono text-lg sm:text-xl font-extrabold tracking-tight tabular-nums text-white px-2">
+          60:00
+        </div>
+
+        <button id="timer-btn-toggle" class="p-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white transition-colors" title="Start / Pause">
+          <!-- Play/Pause swapped via JS -->
+          <svg id="timer-icon-play" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>
+          <svg id="timer-icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" /></svg>
+        </button>
+
+        <button id="timer-btn-add5" class="px-2.5 py-1.5 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-xs font-semibold text-slate-200 transition-colors" title="Add 5 minutes">
+          +5m
+        </button>
+
+        <button id="timer-btn-reset" class="p-2 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-slate-200 transition-colors" title="Reset Timer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <button id="timer-btn-close" class="p-1.5 rounded-xl hover:bg-slate-700 text-slate-400 hover:text-white transition-colors" title="Close Timer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT BLOCK / NOTES MODAL ==================== -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Edit Block & Daily Notes</h3>
+          <p id="modal-date-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Changes apply to this day only</p>
+        </div>
+        <button id="modal-btn-close" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-block-form" class="p-6 space-y-4">
+        <div>
+          <label for="edit-title" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Activity Title</label>
+          <input id="edit-title" type="text" required class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="edit-start" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Start Time</label>
+            <input id="edit-start" type="time" required class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="edit-end" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">End Time</label>
+            <input id="edit-end" type="time" required class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-note" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Day-Specific Notes</label>
+          <textarea id="edit-note" rows="3" placeholder="e.g., Finished Model Test 2 (85%), reviewed Konjunktiv II..." class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="modal-btn-restore" class="text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors">
+            Restore Default
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="modal-btn-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/25 transition-colors">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300">Are you sure?</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirm-btn-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          Cancel
+        </button>
+        <button id="confirm-btn-ok" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-20 right-4 sm:right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2.5">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-text">Saved!</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS & SCHEDULE DATA
+      // =========================================================================
+
+      const STORAGE_KEY = 'focus_122_timetable_data_v1';
+      const THEME_KEY = 'timetable_theme_v1';
+
+      // Exact 122-day window: Nov 30, 2026 to Mar 31, 2027 (inclusive)
+      const START_DATE_STR = '2026-11-30';
+      const END_DATE_STR = '2027-03-31';
+
+      // Category Design System Tokens
+      const CATEGORIES = {
+        german: {
+          label: 'German Study',
+          shortLabel: 'German',
+          dot: 'bg-indigo-500',
+          bar: 'bg-indigo-500',
+          badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
+          border: 'border-l-indigo-500',
+          ring: 'ring-indigo-500/30',
+        },
+        sport: {
+          label: 'Sport',
+          shortLabel: 'Sport',
+          dot: 'bg-emerald-500',
+          bar: 'bg-emerald-500',
+          badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+          border: 'border-l-emerald-500',
+          ring: 'ring-emerald-500/30',
+        },
+        commute: {
+          label: 'Commute & Immersion',
+          shortLabel: 'Commute',
+          dot: 'bg-amber-500',
+          bar: 'bg-amber-500',
+          badge: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+          border: 'border-l-amber-500',
+          ring: 'ring-amber-500/30',
+        },
+        course: {
+          label: 'Language Course',
+          shortLabel: 'Course',
+          dot: 'bg-violet-500',
+          bar: 'bg-violet-500',
+          badge: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300',
+          border: 'border-l-violet-500',
+          ring: 'ring-violet-500/30',
+        },
+        finance: {
+          label: 'Finance & Field',
+          shortLabel: 'Finance',
+          dot: 'bg-teal-500',
+          bar: 'bg-teal-500',
+          badge: 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300',
+          border: 'border-l-teal-500',
+          ring: 'ring-teal-500/30',
+        },
+        leisure: {
+          label: 'Reading & Movies',
+          shortLabel: 'Leisure',
+          dot: 'bg-rose-500',
+          bar: 'bg-rose-500',
+          badge: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
+          border: 'border-l-rose-500',
+          ring: 'ring-rose-500/30',
+        },
+        break: {
+          label: 'Meals & Breaks',
+          shortLabel: 'Break',
+          dot: 'bg-slate-400',
+          bar: 'bg-slate-400',
+          badge: 'bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300',
+          border: 'border-l-slate-400',
+          ring: 'ring-slate-400/30',
+        },
+      };
+
+      // Smart Rotating Commute Ideas (Index 0 = Sunday, 1 = Monday ... 6 = Saturday)
+      const COMMUTE_BY_WEEKDAY = [
+        { title: 'Weekly Audio Review', desc: 'Recap this week’s trickiest grammar rules & new vocabulary via voice memos.' },
+        { title: 'Easy German / Slow German Podcast', desc: 'Listen to 2 episodes and mentally shadow natural everyday phrasing.' },
+        { title: 'German Audiobook + Shadowing', desc: 'Follow along with a graded German audiobook and mimic intonation.' },
+        { title: 'Deutsche Welle / Tagesschau News', desc: 'Catch up on Langsam Gesprochene Nachrichten & formal news vocab.' },
+        { title: 'Vocabulary Audio Review & Flashcards', desc: 'Run through Anki spaced-repetition decks & audio flashcards on the go.' },
+        { title: 'German YouTube / Short Docs Offline', desc: 'Watch downloaded ARTE, Kurzgesagt DE, or MrWissen2go episodes.' },
+        { title: 'German Music Lyrics & Podcast', desc: 'Break down lyrics of German songs + relaxed conversational podcast.' },
+      ];
+
+      // Extra curated commute ideas for the "Shuffle Idea" button
+      const COMMUTE_SHUFFLE_POOL = [
+        ...COMMUTE_BY_WEEKDAY,
+        { title: 'Finance Podcast in German (Finanzfluss)', desc: 'Combine German immersion with your finance field during the ride.' },
+        { title: 'German Short Story (Kurzgeschichte)', desc: 'Read 1 short German story on your phone or e-reader and note 5 idioms.' },
+        { title: 'Exam Listening Practice (Hören)', desc: 'Play a past Goethe/telc Hören audio track to sharpen ear accuracy.' },
+        { title: 'Silent Speaking Prep', desc: 'Mentally rehearse a 3-minute presentation on a current topic in German.' },
+        { title: 'German Series Episode (Downloaded)', desc: 'Watch 1 episode of Dark, Babylon Berlin, or Biohackers with DE subtitles.' },
+      ];
+
+      // Exact 16-Block Daily Schedule Template (07:00 – 23:00)
+      const DEFAULT_SCHEDULE = [
+        { id: 'b01', start: '07:00', end: '07:30', title: 'Morning Sport', desc: 'Energizing morning workout / warm-up', category: 'sport' },
+        { id: 'b02', start: '07:30', end: '08:30', title: 'German Vocabulary', desc: 'Active vocabulary study & spaced repetition', category: 'german' },
+        { id: 'b03', start: '08:30', end: '08:45', title: 'Breakfast & Reset', desc: 'Quick breakfast, coffee/tea, and transition', category: 'break' },
+        { id: 'b04', start: '08:45', end: '09:45', title: 'German Grammar', desc: 'Focused grammar exercises & rules', category: 'german' },
+        { id: 'b05', start: '09:45', end: '11:00', title: 'Commute to School', desc: 'Smart Rotating Daily Activity', category: 'commute', isCommute: true },
+        { id: 'b06', start: '11:00', end: '13:00', title: 'German Language Course', desc: 'In-class active participation & notes', category: 'course' },
+        { id: 'b07', start: '13:00', end: '14:00', title: 'Lunch & Recharge', desc: 'Lunch and mental break', category: 'break' },
+        { id: 'b08', start: '14:00', end: '15:00', title: 'German Writing (Schreiben)', desc: 'Essays, formal letters, and structured writing practice', category: 'german' },
+        { id: 'b09', start: '15:00', end: '16:00', title: 'Model Tests (Modelltests)', desc: 'Timed exam practice (Lesen, Hören, Sprachbausteine)', category: 'german' },
+        { id: 'b10', start: '16:00', end: '16:30', title: 'German Speaking (Sprechen)', desc: 'Out-loud speaking, topic presentations, and pronunciation', category: 'german' },
+        { id: 'b11', start: '16:30', end: '18:30', title: 'Afternoon Sport', desc: 'Football, volleyball, boxing, or gym training', category: 'sport' },
+        { id: 'b12', start: '18:30', end: '19:00', title: 'Personal Reading', desc: 'Reading books for personal growth/enjoyment', category: 'leisure' },
+        { id: 'b13', start: '19:00', end: '19:30', title: 'Finance Study', desc: 'Accounting, markets, and finance field practice', category: 'finance' },
+        { id: 'b14', start: '19:30', end: '20:00', title: 'Dinner & Rest', desc: 'Evening meal and brief unwind', category: 'break' },
+        { id: 'b15', start: '20:00', end: '21:30', title: 'German Reading (Lesen)', desc: 'Deep reading of German articles, texts, or novels', category: 'german' },
+        { id: 'b16', start: '21:30', end: '23:00', title: 'Movies & Wind-Down', desc: 'German films or series with German subtitles', category: 'leisure' },
+      ];
+
+      // =========================================================================
+      // 2. DATE UTILITIES (Timezone-Safe Local YYYY-MM-DD)
+      // =========================================================================
+
+      function parseDateStr(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatDateStr(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTodayStr() {
+        return formatDateStr(new Date());
+      }
+
+      // Generate ordered array of all 122 valid date strings
+      const ALL_DATES = [];
+      (function buildDateRange() {
+        const cursor = parseDateStr(START_DATE_STR);
+        const end = parseDateStr(END_DATE_STR);
+        while (cursor <= end) {
+          ALL_DATES.push(formatDateStr(cursor));
+          cursor.setDate(cursor.getDate() + 1);
+        }
+      })();
+
+      const VALID_DATE_SET = new Set(ALL_DATES);
+
+      function getDayIndex(dateStr) {
+        return ALL_DATES.indexOf(dateStr); // 0 to 121
+      }
+
+      function formatNiceDate(dateStr) {
+        const dt = parseDateStr(dateStr);
+        return dt.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      }
+
+      function timeToMinutes(hhmm) {
+        const [h, m] = hhmm.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function getDurationMinutes(start, end) {
+        let diff = timeToMinutes(end) - timeToMinutes(start);
+        if (diff <= 0) diff = 30;
+        return diff;
+      }
+
+      function formatDuration(mins) {
+        if (mins < 60) return `${mins}m`;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m === 0 ? `${h}h` : `${h}h ${m}m`;
+      }
+
+      // =========================================================================
+      // 3. STATE & PERSISTENCE
+      // =========================================================================
+
+      // Structure of persisted data:
+      // {
+      //   days: {
+      //     "2026-11-30": {
+      //       completed: { b01: true, ... },
+      //       custom: { b01: { title, start, end, note } },
+      //       commuteIdea: { title, desc }
+      //     }
+      //   }
+      // }
+      let appData = { days: {} };
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.days) {
+              appData = parsed;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load timetable data:', err);
+          appData = { days: {} };
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (err) {
+          console.error('Failed to save timetable data:', err);
+          showToast('Storage full — could not save', 'rose');
+        }
+      }
+
+      function ensureDayRecord(dateStr) {
+        if (!appData.days[dateStr]) {
+          appData.days[dateStr] = { completed: {}, custom: {}, commuteIdea: null };
+        }
+        return appData.days[dateStr];
+      }
+
+      function getBlockForDay(dateStr, baseBlock) {
+        const dayRec = appData.days[dateStr];
+        const custom = dayRec && dayRec.custom ? dayRec.custom[baseBlock.id] : null;
+        const start = custom && custom.start ? custom.start : baseBlock.start;
+        const end = custom && custom.end ? custom.end : baseBlock.end;
+        const title = custom && custom.title ? custom.title : baseBlock.title;
+        const note = custom && custom.note ? custom.note : '';
+        const isDone = Boolean(dayRec && dayRec.completed && dayRec.completed[baseBlock.id]);
+
+        let commuteSuggestion = null;
+        if (baseBlock.isCommute) {
+          if (dayRec && dayRec.commuteIdea) {
+            commuteSuggestion = dayRec.commuteIdea;
+          } else {
+            const weekday = parseDateStr(dateStr).getDay();
+            commuteSuggestion = COMMUTE_BY_WEEKDAY[weekday];
+          }
+        }
+
+        return {
+          ...baseBlock,
+          start,
+          end,
+          title,
+          note,
+          isDone,
+          isCustomized: Boolean(custom && (custom.title || custom.start || custom.end)),
+          durationMins: getDurationMinutes(start, end),
+          commuteSuggestion,
+        };
+      }
+
+      // Active UI state
+      const initialToday = getTodayStr();
+      let selectedDate = VALID_DATE_SET.has(initialToday) ? initialToday : START_DATE_STR;
+      let currentView = 'daily'; // 'daily' | 'calendar' | 'analytics'
+      let activeFilter = 'all';
+      let editingBlockId = null;
+      let pendingConfirmCallback = null;
+
+      // Floating Timer State
+      const timer = {
+        active: false,
+        running: false,
+        blockId: null,
+        dateStr: null,
+        title: '',
+        category: 'german',
+        totalSeconds: 0,
+        remainingSeconds: 0,
+        intervalId: null,
+      };
+
+      // =========================================================================
+      // 4. DOM REFERENCES
+      // =========================================================================
+
+      const views = {
+        daily: document.getElementById('view-daily'),
+        calendar: document.getElementById('view-calendar'),
+        analytics: document.getElementById('view-analytics'),
+      };
+
+      const desktopViewTitle = document.getElementById('desktop-view-title');
+      const mobileHeaderSubtitle = document.getElementById('mobile-header-subtitle');
+
+      // =========================================================================
+      // 5. TOAST & AUDIO CHIME HELPERS
+      // =========================================================================
+
+      let toastTimeout = null;
+      function showToast(message, color = 'emerald') {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        const toastDot = document.getElementById('toast-dot');
+        toastText.textContent = message;
+        toastDot.className = `w-2 h-2 rounded-full ${
+          color === 'rose' ? 'bg-rose-400' : color === 'amber' ? 'bg-amber-400' : 'bg-emerald-400'
+        }`;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      function playCompletionChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 pleasant triad
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.14);
+            osc.stop(ctx.currentTime + i * 0.14 + 0.48);
+          });
+        } catch (e) {
+          // Ignore audio restrictions silently
+        }
+      }
+
+      // =========================================================================
+      // 6. ANALYTICS COMPUTATION
+      // =========================================================================
+
+      function computeGlobalStats() {
+        let totalBlocksCompleted = 0;
+        let totalMinutesLogged = 0;
+        let perfectDays = 0;
+
+        const categoryStats = {};
+        Object.keys(CATEGORIES).forEach((cat) => {
+          categoryStats[cat] = { completedMins: 0, totalTargetMins: 0, completedBlocks: 0 };
+        });
+
+        // Pre-calculate daily target minutes per category * 122 days
+        DEFAULT_SCHEDULE.forEach((b) => {
+          categoryStats[b.category].totalTargetMins += getDurationMinutes(b.start, b.end) * ALL_DATES.length;
+        });
+
+        // Monthly tracking buckets
+        const monthBuckets = [
+          { key: '2026-12', label: 'Nov 30 – Dec 2026', totalBlocks: 0, doneBlocks: 0 },
+          { key: '2027-01', label: 'January 2027', totalBlocks: 0, doneBlocks: 0 },
+          { key: '2027-02', label: 'February 2027', totalBlocks: 0, doneBlocks: 0 },
+          { key: '2027-03', label: 'March 2027', totalBlocks: 0, doneBlocks: 0 },
+        ];
+
+        const dayCompletionCounts = {};
+
+        ALL_DATES.forEach((dateStr) => {
+          const dayRec = appData.days[dateStr];
+          let doneToday = 0;
+
+          DEFAULT_SCHEDULE.forEach((baseBlock) => {
+            const block = getBlockForDay(dateStr, baseBlock);
+            if (block.isDone) {
+              doneToday++;
+              totalBlocksCompleted++;
+              totalMinutesLogged += block.durationMins;
+              categoryStats[block.category].completedMins += block.durationMins;
+              categoryStats[block.category].completedBlocks++;
+            }
+          });
+
+          dayCompletionCounts[dateStr] = doneToday;
+          if (doneToday === DEFAULT_SCHEDULE.length) perfectDays++;
+
+          // Assign to month bucket (Nov 30 grouped with Dec 2026)
+          const bucketKey = dateStr === '2026-11-30' ? '2026-12' : dateStr.slice(0, 7);
+          const bucket = monthBuckets.find((m) => m.key === bucketKey);
+          if (bucket) {
+            bucket.totalBlocks += DEFAULT_SCHEDULE.length;
+            bucket.doneBlocks += doneToday;
+          }
+        });
+
+        // Calculate current streak (consecutive days with >= 1 completed block ending at today or selectedDate or most recent active day)
+        const todayStr = getTodayStr();
+        let anchorIndex = VALID_DATE_SET.has(todayStr) ? getDayIndex(todayStr) : getDayIndex(selectedDate);
+        // If anchor day has 0 done, check if yesterday had progress so streak isn't prematurely broken mid-day
+        if (anchorIndex > 0 && dayCompletionCounts[ALL_DATES[anchorIndex]] === 0 && dayCompletionCounts[ALL_DATES[anchorIndex - 1]] > 0) {
+          anchorIndex--;
+        }
+        let streak = 0;
+        for (let i = anchorIndex; i >= 0; i--) {
+          if (dayCompletionCounts[ALL_DATES[i]] > 0) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+
+        return {
+          totalBlocksCompleted,
+          totalPossibleBlocks: ALL_DATES.length * DEFAULT_SCHEDULE.length,
+          totalHoursLogged: totalMinutesLogged / 60,
+          perfectDays,
+          streak,
+          categoryStats,
+          monthBuckets,
+          dayCompletionCounts,
+        };
+      }
+
+      // =========================================================================
+      // 7. RENDER FUNCTIONS
+      // =========================================================================
+
+      function updateSidebarStats(stats) {
+        const dayNum = getDayIndex(selectedDate) + 1;
+        const journeyPct = Math.round((dayNum / ALL_DATES.length) * 100);
+        document.getElementById('sidebar-day-label').textContent = `Day ${dayNum} / ${ALL_DATES.length}`;
+        document.getElementById('sidebar-journey-bar').style.width = `${journeyPct}%`;
+        document.getElementById('sidebar-streak').textContent = stats.streak;
+        document.getElementById('sidebar-hours').textContent = `${stats.totalHoursLogged.toFixed(1)}h`;
+      }
+
+      function renderCategoryFilters(blocks) {
+        const container = document.getElementById('category-filter-bar');
+        const counts = { all: blocks.length };
+        blocks.forEach((b) => {
+          counts[b.category] = (counts[b.category] || 0) + 1;
+        });
+
+        const pills = [
+          { key: 'all', label: 'All Blocks', dot: 'bg-slate-400' },
+          { key: 'german', label: 'German', dot: CATEGORIES.german.dot },
+          { key: 'sport', label: 'Sport', dot: CATEGORIES.sport.dot },
+          { key: 'commute', label: 'Commute', dot: CATEGORIES.commute.dot },
+          { key: 'course', label: 'Course', dot: CATEGORIES.course.dot },
+          { key: 'finance', label: 'Finance', dot: CATEGORIES.finance.dot },
+          { key: 'leisure', label: 'Leisure', dot: CATEGORIES.leisure.dot },
+          { key: 'break', label: 'Breaks', dot: CATEGORIES.break.dot },
+        ];
+
+        container.innerHTML = pills
+          .map((p) => {
+            const isActive = activeFilter === p.key;
+            return `
+              <button data-filter="${p.key}" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
+                isActive
+                  ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
+              }">
+                ${p.key !== 'all' ? `<span class="w-2 h-2 rounded-full ${p.dot}"></span>` : ''}
+                <span>${p.label}</span>
+                <span class="text-[10px] opacity-70">(${counts[p.key] || 0})</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function getCurrentLiveMinutes() {
+        const now = new Date();
+        return now.getHours() * 60 + now.getMinutes();
+      }
+
+      function renderDailyView() {
+        const dayIdx = getDayIndex(selectedDate);
+        const isViewingToday = selectedDate === getTodayStr();
+        const nowMins = getCurrentLiveMinutes();
+
+        // Update Date Header
+        document.getElementById('daily-date-heading').textContent = formatNiceDate(selectedDate);
+        document.getElementById('daily-day-badge').textContent = `Day ${dayIdx + 1} of ${ALL_DATES.length}`;
+        document.getElementById('daily-today-pill').classList.toggle('hidden', !isViewingToday);
+        document.getElementById('btn-prev-day').disabled = dayIdx <= 0;
+        document.getElementById('btn-next-day').disabled = dayIdx >= ALL_DATES.length - 1;
+
+        // Build resolved blocks for selected day
+        const resolvedBlocks = DEFAULT_SCHEDULE.map((b) => getBlockForDay(selectedDate, b));
+
+        // Calculate Daily Completion Stats
+        const totalBlocks = resolvedBlocks.length;
+        const doneBlocks = resolvedBlocks.filter((b) => b.isDone).length;
+        const totalMins = resolvedBlocks.reduce((acc, b) => acc + b.durationMins, 0);
+        const doneMins = resolvedBlocks.filter((b) => b.isDone).reduce((acc, b) => acc + b.durationMins, 0);
+        const pct = Math.round((doneBlocks / totalBlocks) * 100);
+
+        document.getElementById('daily-progress-pct').textContent = `${pct}%`;
+        document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+        document.getElementById('daily-blocks-stat').textContent = `${doneBlocks} / ${totalBlocks}`;
+        document.getElementById('daily-hours-stat').textContent = `${(doneMins / 60).toFixed(1)}h`;
+        document.getElementById('daily-date-subtext').textContent = `07:00 – 23:00 • ${totalBlocks} structured blocks • ${(totalMins / 60).toFixed(1)} hours scheduled`;
+
+        // Render Filter Pills
+        renderCategoryFilters(resolvedBlocks);
+
+        // Filter Blocks
+        const visibleBlocks = activeFilter === 'all'
+          ? resolvedBlocks
+          : resolvedBlocks.filter((b) => b.category === activeFilter);
+
+        const listEl = document.getElementById('schedule-list');
+        listEl.innerHTML = visibleBlocks
+          .map((block) => {
+            const cat = CATEGORIES[block.category];
+            const startMins = timeToMinutes(block.start);
+            const endMins = timeToMinutes(block.end);
+            const isCurrentBlock = isViewingToday && nowMins >= startMins && nowMins < endMins;
+            const isTimerRunningForThis = timer.active && timer.blockId === block.id && timer.dateStr === selectedDate;
+
+            return `
+              <div class="group relative rounded-2xl bg-white dark:bg-slate-900 border ${
+                isCurrentBlock
+                  ? 'border-indigo-500 ring-2 ring-indigo-500/25 shadow-md'
+                  : 'border-slate-200/80 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
+              } border-l-4 ${cat.border} p-4 sm:p-5 transition-all duration-200 ${
+                block.isDone ? 'opacity-75 bg-slate-50/70 dark:bg-slate-900/50' : ''
+              }">
+                <div class="flex items-start gap-3.5 sm:gap-4">
+
+                  <!-- Checkbox -->
+                  <button data-action="toggle-check" data-id="${block.id}" aria-label="Toggle completion for ${escapeHtml(block.title)}" class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
+                    block.isDone
+                      ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm shadow-emerald-500/30'
+                      : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500 dark:hover:border-indigo-400 bg-white dark:bg-slate-800'
+                  }">
+                    ${
+                      block.isDone
+                        ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
+                        : ''
+                    }
+                  </button>
+
+                  <!-- Main Block Body -->
+                  <div class="flex-1 min-w-0">
+                    <!-- Top Meta Row -->
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <span class="font-mono text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                        ${block.start} – ${block.end}
+                      </span>
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                        ${formatDuration(block.durationMins)}
+                      </span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${cat.badge}">
+                        ${cat.label}
+                      </span>
+                      ${
+                        isCurrentBlock
+                          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-600 text-white shadow-sm">
+                              <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                              Live Now
+                            </span>`
+                          : ''
+                      }
+                      ${
+                        block.isCustomized
+                          ? `<span class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 italic">Edited</span>`
+                          : ''
+                      }
+                    </div>
+
+                    <!-- Title & Description -->
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug ${
+                      block.isDone ? 'line-through text-slate-500 dark:text-slate-400' : ''
+                    }">
+                      ${escapeHtml(block.title)}
+                    </h4>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                      ${escapeHtml(block.desc)}
+                    </p>
+
+                    <!-- Smart Commute Suggestion Box -->
+                    ${
+                      block.isCommute && block.commuteSuggestion
+                        ? `<div class="mt-3 p-3 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                                <span>Today’s Commute Suggestion</span>
+                              </div>
+                              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                                ${escapeHtml(block.commuteSuggestion.title)}
+                              </div>
+                              <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                                ${escapeHtml(block.commuteSuggestion.desc)}
+                              </div>
+                            </div>
+                            <button data-action="shuffle-commute" class="shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-500/30 shadow-sm transition-colors">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                              Shuffle Idea
+                            </button>
+                          </div>`
+                        : ''
+                    }
+
+                    <!-- Daily Note Preview -->
+                    ${
+                      block.note
+                        ? `<div class="mt-2.5 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/60 dark:border-indigo-500/20 text-xs text-indigo-900 dark:text-indigo-200 flex items-start gap-2">
+                            <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                            <span class="whitespace-pre-wrap break-words">${escapeHtml(block.note)}</span>
+                          </div>`
+                        : ''
+                    }
+                  </div>
+
+                  <!-- Action Buttons (Timer + Edit/Note) -->
+                  <div class="flex flex-col sm:flex-row items-center gap-1.5 shrink-0">
+                    <button data-action="start-timer" data-id="${block.id}" title="Start ${formatDuration(block.durationMins)} Session Timer" class="p-2.5 rounded-xl transition-colors ${
+                      isTimerRunningForThis
+                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
+                        : 'bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-500/20 dark:text-slate-300 dark:hover:text-indigo-300'
+                    }">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                      </svg>
+                    </button>
+                    <button data-action="edit-block" data-id="${block.id}" title="Edit Block or Add Note" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderCalendarView(stats) {
+        const container = document.getElementById('calendar-grid');
+        const todayStr = getTodayStr();
+        const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+        // Four calendar cards covering Nov 30, 2026 through Mar 31, 2027
+        const monthConfigs = [
+          {
+            title: 'Nov 30 – December 2026',
+            year: 2026,
+            month: 11, // December (0-indexed)
+            includeNov30: true,
+          },
+          {
+            title: 'January 2027',
+            year: 2027,
+            month: 0,
+            includeNov30: false,
+          },
+          {
+            title: 'February 2027',
+            year: 2027,
+            month: 1,
+            includeNov30: false,
+          },
+          {
+            title: 'March 2027',
+            year: 2027,
+            month: 2,
+            includeNov30: false,
+          },
+        ];
+
+        container.innerHTML = monthConfigs
+          .map((cfg) => {
+            const firstOfMonth = new Date(cfg.year, cfg.month, 1);
+            const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
+            // Convert JS Sunday=0..Saturday=6 into Monday=0..Sunday=6
+            const startOffset = (firstOfMonth.getDay() + 6) % 7;
+
+            const cells = [];
+
+            if (cfg.includeNov30) {
+              // Dec 1, 2026 is Tuesday (startOffset = 1), so Monday slot 0 is Nov 30, 2026!
+              cells.push({ dateStr: '2026-11-30', label: '30', sub: 'Nov' });
+            } else {
+              for (let i = 0; i < startOffset; i++) {
+                cells.push(null);
+              }
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+              const dt = new Date(cfg.year, cfg.month, d);
+              cells.push({ dateStr: formatDateStr(dt), label: String(d), sub: null });
+            }
+
+            // Compute month completion percentage
+            let monthDone = 0;
+            let monthTotal = 0;
+            cells.forEach((c) => {
+              if (c && VALID_DATE_SET.has(c.dateStr)) {
+                monthDone += stats.dayCompletionCounts[c.dateStr] || 0;
+                monthTotal += DEFAULT_SCHEDULE.length;
+              }
+            });
+            const monthPct = monthTotal > 0 ? Math.round((monthDone / monthTotal) * 100) : 0;
+
+            return `
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${cfg.title}</h4>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    ${monthPct}% done
+                  </span>
+                </div>
+
+                <!-- Weekday Headers -->
+                <div class="grid grid-cols-7 gap-1.5 mb-2 text-center">
+                  ${weekdays.map((w) => `<div class="text-[11px] font-semibold text-slate-400 dark:text-slate-500">${w}</div>`).join('')}
+                </div>
+
+                <!-- Day Cells -->
+                <div class="grid grid-cols-7 gap-1.5">
+                  ${cells
+                    .map((cell) => {
+                      if (!cell) return `<div class="aspect-square"></div>`;
+
+                      const done = stats.dayCompletionCounts[cell.dateStr] || 0;
+                      const pct = Math.round((done / DEFAULT_SCHEDULE.length) * 100);
+                      const isSelected = cell.dateStr === selectedDate;
+                      const isToday = cell.dateStr === todayStr;
+
+                      let bgClass = 'bg-slate-50 hover:bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:hover:bg-slate-800 dark:text-slate-200 border-slate-200/70 dark:border-slate-700/60';
+                      if (pct === 100) {
+                        bgClass = 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-500/25';
+                      } else if (pct > 0) {
+                        bgClass = 'bg-amber-50 hover:bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 dark:text-amber-200 border-amber-300 dark:border-amber-500/40';
+                      }
+
+                      return `
+                        <button data-cal-date="${cell.dateStr}" class="relative aspect-square rounded-xl border flex flex-col items-center justify-center transition-all ${bgClass} ${
+                          isSelected ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900' : ''
+                        }" title="${formatNiceDate(cell.dateStr)} — ${done}/${DEFAULT_SCHEDULE.length} blocks (${pct}%)">
+                          ${cell.sub ? `<span class="text-[8px] uppercase font-bold leading-none opacity-75">${cell.sub}</span>` : ''}
+                          <span class="text-xs sm:text-sm font-bold leading-tight">${cell.label}</span>
+                          ${
+                            pct === 100
+                              ? `<svg class="w-3 h-3 mt-0.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
+                              : pct > 0
+                              ? `<span class="text-[9px] font-bold opacity-80 leading-none mt-0.5">${pct}%</span>`
+                              : ''
+                          }
+                          ${
+                            isToday
+                              ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-indigo-500"></span>`
+                              : ''
+                          }
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAnalyticsView(stats) {
+        const dayNum = getDayIndex(selectedDate) + 1;
+        const journeyPct = ((dayNum / ALL_DATES.length) * 100).toFixed(1);
+        const overallPct = ((stats.totalBlocksCompleted / stats.totalPossibleBlocks) * 100).toFixed(1);
+
+        document.getElementById('stat-streak').textContent = `${stats.streak} ${stats.streak === 1 ? 'day' : 'days'}`;
+        document.getElementById('stat-perfect-days').textContent = `${stats.perfectDays} perfect ${stats.perfectDays === 1 ? 'day' : 'days'} (100%)`;
+        document.getElementById('stat-total-blocks').textContent = stats.totalBlocksCompleted.toLocaleString();
+        document.getElementById('stat-total-hours').textContent = `${stats.totalHoursLogged.toFixed(1)}h`;
+        document.getElementById('stat-journey-day').textContent = `Day ${dayNum}`;
+        document.getElementById('stat-journey-pct').textContent = `of ${ALL_DATES.length} days (${journeyPct}%)`;
+
+        document.getElementById('stat-overall-pct').textContent = `${overallPct}%`;
+        document.getElementById('stat-overall-bar').style.width = `${overallPct}%`;
+
+        // Category Breakdown Bars
+        const catContainer = document.getElementById('analytics-categories');
+        catContainer.innerHTML = Object.keys(CATEGORIES)
+          .map((key) => {
+            const cat = CATEGORIES[key];
+            const st = stats.categoryStats[key];
+            const doneHrs = (st.completedMins / 60).toFixed(1);
+            const targetHrs = (st.totalTargetMins / 60).toFixed(0);
+            const pct = st.totalTargetMins > 0 ? Math.min(100, (st.completedMins / st.totalTargetMins) * 100) : 0;
+
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
+                    <span class="w-2.5 h-2.5 rounded-full ${cat.dot}"></span>
+                    <span>${cat.label}</span>
+                  </div>
+                  <div class="font-mono text-slate-600 dark:text-slate-300">
+                    <span class="font-bold text-slate-900 dark:text-white">${doneHrs}h</span>
+                    <span class="text-slate-400"> / ${targetHrs}h</span>
+                  </div>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full ${cat.bar} transition-all duration-500" style="width: ${pct.toFixed(1)}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Monthly Summary Bars
+        const monthContainer = document.getElementById('analytics-months');
+        monthContainer.innerHTML = stats.monthBuckets
+          .map((m) => {
+            const pct = m.totalBlocks > 0 ? Math.round((m.doneBlocks / m.totalBlocks) * 100) : 0;
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-700 dark:text-slate-200">${m.label}</span>
+                  <span class="font-bold text-slate-900 dark:text-white">${pct}% <span class="font-normal text-slate-400">(${m.doneBlocks}/${m.totalBlocks})</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAll() {
+        const stats = computeGlobalStats();
+        updateSidebarStats(stats);
+
+        if (currentView === 'daily') {
+          renderDailyView();
+        } else if (currentView === 'calendar') {
+          renderCalendarView(stats);
+        } else if (currentView === 'analytics') {
+          renderAnalyticsView(stats);
+        }
+      }
+
+      function switchView(viewName) {
+        currentView = viewName;
+        Object.keys(views).forEach((k) => {
+          views[k].classList.toggle('hidden', k !== viewName);
+        });
+
+        const titles = {
+          daily: 'Daily Timetable',
+          calendar: '4-Month Calendar',
+          analytics: 'Analytics & Stats',
+        };
+        desktopViewTitle.textContent = titles[viewName];
+        mobileHeaderSubtitle.textContent = titles[viewName];
+
+        // Highlight Desktop Sidebar Buttons
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const isActive = btn.dataset.nav === viewName;
+          btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            isActive
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/70'
+          }`;
+        });
+
+        // Highlight Mobile Bottom Nav Buttons
+        document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+          const isActive = btn.dataset.nav === viewName;
+          btn.className = `mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[11px] font-semibold transition-colors ${
+            isActive
+              ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-500/15'
+              : 'text-slate-500 dark:text-slate-400'
+          }`;
+        });
+
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =========================================================================
+      // 8. FLOATING SESSION TIMER
+      // =========================================================================
+
+      function formatTimerDisplay(totalSec) {
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hrs > 0) {
+          return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        const bar = document.getElementById('floating-timer');
+        if (!timer.active) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+
+        document.getElementById('timer-block-title').textContent = timer.title;
+        document.getElementById('timer-block-sub').textContent = timer.running ? 'Focus session running...' : 'Paused';
+        document.getElementById('timer-display').textContent = formatTimerDisplay(timer.remainingSeconds);
+
+        const dot = document.getElementById('timer-cat-dot');
+        dot.className = `w-3 h-3 rounded-full shrink-0 ${CATEGORIES[timer.category].dot} ${timer.running ? 'animate-pulse' : ''}`;
+
+        const pct = timer.totalSeconds > 0 ? (timer.remainingSeconds / timer.totalSeconds) * 100 : 0;
+        document.getElementById('timer-progress-bar').style.width = `${pct}%`;
+
+        document.getElementById('timer-icon-play').classList.toggle('hidden', timer.running);
+        document.getElementById('timer-icon-pause').classList.toggle('hidden', !timer.running);
+      }
+
+      function startTimerForBlock(blockId) {
+        const base = DEFAULT_SCHEDULE.find((b) => b.id === blockId);
+        if (!base) return;
+        const block = getBlockForDay(selectedDate, base);
+
+        clearInterval(timer.intervalId);
+        timer.active = true;
+        timer.running = true;
+        timer.blockId = block.id;
+        timer.dateStr = selectedDate;
+        timer.title = block.title;
+        timer.category = block.category;
+        timer.totalSeconds = block.durationMins * 60;
+        timer.remainingSeconds = block.durationMins * 60;
+
+        timer.intervalId = setInterval(tickTimer, 1000);
+        updateTimerUI();
+        renderDailyView();
+        showToast(`Timer started: ${block.title}`, 'emerald');
+      }
+
+      function tickTimer() {
+        if (!timer.running) return;
+        if (timer.remainingSeconds > 0) {
+          timer.remainingSeconds--;
+          updateTimerUI();
+        } else {
+          timer.running = false;
+          clearInterval(timer.intervalId);
+          updateTimerUI();
+          playCompletionChime();
+          // Auto-mark block as complete on timer finish
+          const dayRec = ensureDayRecord(timer.dateStr);
+          dayRec.completed[timer.blockId] = true;
+          saveData();
+          renderAll();
+          showToast(`Session complete! "${timer.title}" marked done.`, 'emerald');
+        }
+      }
+
+      // =========================================================================
+      // 9. MODALS (EDIT BLOCK & CONFIRMATION)
+      // =========================================================================
+
+      function openEditModal(blockId) {
+        const base = DEFAULT_SCHEDULE.find((b) => b.id === blockId);
+        if (!base) return;
+        const block = getBlockForDay(selectedDate, base);
+
+        editingBlockId = blockId;
+        document.getElementById('modal-date-subtitle').textContent = `${formatNiceDate(selectedDate)} • Applies to this day only`;
+        document.getElementById('edit-title').value = block.title;
+        document.getElementById('edit-start').value = block.start;
+        document.getElementById('edit-end').value = block.end;
+        document.getElementById('edit-note').value = block.note || '';
+
+        document.getElementById('edit-modal').classList.remove('hidden');
+      }
+
+      function closeEditModal() {
+        editingBlockId = null;
+        document.getElementById('edit-modal').classList.add('hidden');
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmCallback = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 10. SECURITY UTILITY
+      // =========================================================================
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // =========================================================================
+      // 11. EVENT LISTENERS
+      // =========================================================================
+
+      // Navigation (Desktop Sidebar + Mobile Bottom Nav)
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+
+      // Theme Toggle
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+
+      // Jump to Today (or Day 1 if today is before Nov 30, 2026)
+      document.getElementById('btn-jump-today').addEventListener('click', () => {
+        const todayStr = getTodayStr();
+        selectedDate = VALID_DATE_SET.has(todayStr) ? todayStr : START_DATE_STR;
+        switchView('daily');
+        showToast(VALID_DATE_SET.has(todayStr) ? 'Jumped to Today' : 'Jumped to Day 1 (Nov 30, 2026)');
+      });
+
+      // Prev / Next Day
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        const idx = getDayIndex(selectedDate);
+        if (idx > 0) {
+          selectedDate = ALL_DATES[idx - 1];
+          renderAll();
+        }
+      });
+
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        const idx = getDayIndex(selectedDate);
+        if (idx < ALL_DATES.length - 1) {
+          selectedDate = ALL_DATES[idx + 1];
+          renderAll();
+        }
+      });
+
+      // Complete All / Reset Day
+      document.getElementById('btn-check-all-day').addEventListener('click', () => {
+        const dayRec = ensureDayRecord(selectedDate);
+        DEFAULT_SCHEDULE.forEach((b) => {
+          dayRec.completed[b.id] = true;
+        });
+        saveData();
+        renderAll();
+        showToast('All 16 blocks marked complete!', 'emerald');
+      });
+
+      document.getElementById('btn-clear-day').addEventListener('click', () => {
+        openConfirmModal(
+          'Reset Day Progress?',
+          `This will uncheck all completed blocks for ${formatNiceDate(selectedDate)}. Your notes will be kept.`,
+          () => {
+            const dayRec = ensureDayRecord(selectedDate);
+            dayRec.completed = {};
+            saveData();
+            renderAll();
+            showToast('Day progress cleared', 'amber');
+          }
+        );
+      });
+
+      // Category Filter Clicks (Event Delegation)
+      document.getElementById('category-filter-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        renderDailyView();
+      });
+
+      // Daily Schedule Card Actions (Event Delegation)
+      document.getElementById('schedule-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const blockId = btn.dataset.id;
+
+        if (action === 'toggle-check') {
+          const dayRec = ensureDayRecord(selectedDate);
+          dayRec.completed[blockId] = !dayRec.completed[blockId];
+          saveData();
+          renderAll();
+        } else if (action === 'start-timer') {
+          startTimerForBlock(blockId);
+        } else if (action === 'edit-block') {
+          openEditModal(blockId);
+        } else if (action === 'shuffle-commute') {
+          const dayRec = ensureDayRecord(selectedDate);
+          const currentTitle = dayRec.commuteIdea ? dayRec.commuteIdea.title : COMMUTE_BY_WEEKDAY[parseDateStr(selectedDate).getDay()].title;
+          const candidates = COMMUTE_SHUFFLE_POOL.filter((item) => item.title !== currentTitle);
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          dayRec.commuteIdea = pick;
+          saveData();
+          renderDailyView();
+          showToast(`Commute updated: ${pick.title}`, 'amber');
+        }
+      });
+
+      // Calendar Day Clicks (Event Delegation)
+      document.getElementById('calendar-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cal-date]');
+        if (!btn) return;
+        const dateStr = btn.dataset.calDate;
+        if (VALID_DATE_SET.has(dateStr)) {
+          selectedDate = dateStr;
+          switchView('daily');
+        }
+      });
+
+      // Floating Timer Controls
+      document.getElementById('timer-btn-toggle').addEventListener('click', () => {
+        if (!timer.active) return;
+        timer.running = !timer.running;
+        if (timer.running) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = setInterval(tickTimer, 1000);
+        } else {
+          clearInterval(timer.intervalId);
+        }
+        updateTimerUI();
+      });
+
+      document.getElementById('timer-btn-add5').addEventListener('click', () => {
+        if (!timer.active) return;
+        timer.totalSeconds += 300;
+        timer.remainingSeconds += 300;
+        updateTimerUI();
+        showToast('+5 minutes added to timer', 'emerald');
+      });
+
+      document.getElementById('timer-btn-reset').addEventListener('click', () => {
+        if (!timer.active) return;
+        const base = DEFAULT_SCHEDULE.find((b) => b.id === timer.blockId);
+        const block = getBlockForDay(timer.dateStr, base);
+        timer.totalSeconds = block.durationMins * 60;
+        timer.remainingSeconds = timer.totalSeconds;
+        timer.running = false;
+        clearInterval(timer.intervalId);
+        updateTimerUI();
+      });
+
+      document.getElementById('timer-btn-close').addEventListener('click', () => {
+        timer.active = false;
+        timer.running = false;
+        clearInterval(timer.intervalId);
+        updateTimerUI();
+        renderDailyView();
+      });
+
+      // Edit Block Form
+      document.getElementById('edit-block-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!editingBlockId) return;
+
+        const title = document.getElementById('edit-title').value.trim();
+        const start = document.getElementById('edit-start').value;
+        const end = document.getElementById('edit-end').value;
+        const note = document.getElementById('edit-note').value.trim();
+
+        const dayRec = ensureDayRecord(selectedDate);
+        dayRec.custom[editingBlockId] = { title, start, end, note };
+        saveData();
+        closeEditModal();
+        renderAll();
+        showToast('Block updated for this day');
+      });
+
+      document.getElementById('modal-btn-restore').addEventListener('click', () => {
+        if (!editingBlockId) return;
+        const dayRec = ensureDayRecord(selectedDate);
+        delete dayRec.custom[editingBlockId];
+        saveData();
+        closeEditModal();
+        renderAll();
+        showToast('Restored default block', 'amber');
+      });
+
+      document.getElementById('modal-btn-close').addEventListener('click', closeEditModal);
+      document.getElementById('modal-btn-cancel').addEventListener('click', closeEditModal);
+
+      // Confirmation Modal Listeners
+      document.getElementById('confirm-btn-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirm-btn-ok').addEventListener('click', () => {
+        if (typeof pendingConfirmCallback === 'function') {
+          pendingConfirmCallback();
+        }
+        closeConfirmModal();
+      });
+
+      // Export / Import / Reset All Data
+      document.getElementById('btn-export-data').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `122-day-timetable-backup-${getTodayStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Backup exported!');
+        } catch (err) {
+          showToast('Export failed', 'rose');
+        }
+      });
+
+      document.getElementById('input-import-data').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed !== 'object' || !parsed.days) {
+              throw new Error('Invalid format');
+            }
+            appData = parsed;
+            saveData();
+            renderAll();
+            showToast('Backup imported successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file', 'rose');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openConfirmModal(
+          'Erase All 4-Month Data?',
+          'This will permanently clear all completed checkboxes, custom edits, and daily notes across all 122 days.',
+          () => {
+            appData = { days: {} };
+            saveData();
+            renderAll();
+            showToast('All data reset', 'rose');
+          }
+        );
+      });
+
+      // Live Clock & Current Block Auto-Refresh (every 30s)
+      function updateLiveClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const el = document.getElementById('live-clock-text');
+        if (el) el.textContent = `${hh}:${mm}`;
+      }
+
+      // =========================================================================
+      // 12. INITIALIZE APP
+      // =========================================================================
+
+      loadData();
+      updateLiveClock();
+      setInterval(() => {
+        updateLiveClock();
+        if (currentView === 'daily' && selectedDate === getTodayStr()) {
+          renderDailyView();
+        }
+      }, 30000);
+
+      switchView('daily');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Takt — 4-Month Study Timetable</title>
+    <meta name="description" content="A structured 4-month daily timetable and study tracker for German mastery, sport, finance, and focus with start and finish task alarms." />
+    <meta property="og:title" content="Takt — 4-Month Study Timetable" />
+    <meta property="og:description" content="A structured 4-month daily timetable and study tracker for German mastery, sport, finance, and focus with start and finish task alarms." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B6EFD" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A101D" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Takt" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('takt_theme_v3');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var savedLang = localStorage.getItem('takt_lang_v1');
+          if (savedLang === 'de') {
+            document.documentElement.lang = 'de';
+          }
+          window.__taktDeferredPrompt = null;
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__taktDeferredPrompt = e;
+          });
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#EEF4FC] text-[#0F1B33] dark:bg-[#0A101D] dark:text-[#F1F5FF] antialiased selection:bg-[#0B6EFD]/20 selection:text-[#0B6EFD] dark:selection:text-[#7CC4FF]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
